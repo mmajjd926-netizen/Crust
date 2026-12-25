@@ -1,0 +1,24 @@
+name: CL-04 host arithmetic
+on:
+  push:
+    branches: [cl04-ci]
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: rustc --version && python --version
+      - run: python evidence/cl04-host-arithmetic/run.py check
+      - name: correctness.json is unchanged
+        if: always()
+        run: git diff --stat --exit-code -- evidence/cl04-host-arithmetic/correctness.json
